@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Akiie — 2027 Bouquet & Cassette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --paper: #fffaf4;
+      --ink: #332926;
+      --muted: #766760;
+      --sage: #8da08e;
+      --rose: #d98a9c;
+      --gold: #c9a265;
+      --line: rgba(51, 41, 38, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(217, 138, 156, 0.22), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(141, 160, 142, 0.22), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 1. Envelope Entry */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: var(--bg);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      cursor: pointer;
+    }
+
+    .intro.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 220px;
+      height: 146px;
+      background: #efe2cf;
+      border: 1px solid rgba(51, 41, 38, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(51, 41, 38, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 49%, rgba(51, 41, 38, 0.08) 50%, transparent 51%);
+      border-radius: 12px;
+    }
+
+    .seal {
+      position: relative;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 15px;
+      box-shadow: 0 6px 14px rgba(217, 138, 156, 0.45);
+    }
+
+    .tap-label {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--muted);
+    }
+
+    /* 2. Floral Bloom Burst */
+    .bloom-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.35);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(244, 194, 206, 0.92) 0%, rgba(235, 165, 182, 0.72) 38%, rgba(246, 239, 230, 0) 72%);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    .bloom-layer.burst {
+      opacity: 1;
+      transform: scale(2.2);
+    }
+
+    .bloom-layer.fade {
+      opacity: 0;
+    }
+
+    .petal {
+      position: absolute;
+      width: 44px;
+      height: 60px;
+      border-radius: 50% 50% 50% 0;
+      background: linear-gradient(160deg, #ffdbe4, #e197aa);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+    }
+
+    .bloom-layer.burst .petal {
+      animation: petalOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes petalOut {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.6) rotate(var(--rot)); }
+    }
+
+    /* 3. Main Gift Stage */
+    .stage {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 16px 56px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.25s, transform 0.7s ease 0.25s;
+    }
+
+    .stage.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 6px 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(32px, 6vw, 46px);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(51, 41, 38, 0.08);
+    }
+
+    .bouquet-box {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1b1417;
+      margin-bottom: 14px;
+    }
+
+    .bouquet-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .cassette {
+      background: linear-gradient(145deg, #98aa99, #778b79);
+      color: #fffdf9;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .cassette-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+
+    .reels {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      background: #f6efe6;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .reel {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 6px dashed var(--sage);
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      text-decoration: none;
+      background: var(--ink);
+      color: #fffaf4;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .liner-title {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .letter p {
+      margin: 0 0 12px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 21px;
+      line-height: 1.55;
+    }
+
+    .sign {
+      font-style: italic;
+      color: #7c4d5a;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="intro" id="intro" role="button" tabindex="0" aria-label="Tap to open envelope">
+    <div class="envelope">
+      <div class="seal">🤍</div>
+    </div>
+    <div class="tap-label">Tap to open</div>
+  </div>
+
+  <div class="bloom-layer" id="bloom" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <div class="header">
+      <div class="kicker">For Akiie kiem M. Ganlasa • New Year 2027</div>
+      <h1>Songs for you</h1>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="bouquet-box">
+          <img src="d5f10bf7-4535-4765-b2fc-232d648d0059.png" alt="Bouquet for Akiie" />
+        </div>
+        <div class="liner-title">Your Bouquet</div>
+        <p style="margin:0; font-size:14px; color:var(--muted);">
+          10 months and counting—kasama ng kanta natin para sa 2027.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="cassette">
+          <div class="cassette-top">
+            <span>Side A • 2027</span>
+            <span>Suno Mixtape</span>
+          </div>
+          <div class="reels">
+            <div class="reel"></div>
+            <span style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:18px;">Our Song</span>
+            <div class="reel"></div>
+          </div>
+        </div>
+
+        <div class="song-row">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted);">Now Playing</div>
+            <div style="font-weight:600; font-size:14px;">2027 Suno Track</div>
+          </div>
+          <a class="btn" href="https://suno.com/s/2nxZmghBQNwJLi5U" target="_blank" rel="noopener noreferrer">Play Song</a>
+        </div>
+
+        <div class="liner-title">Liner Note</div>
+        <section class="letter">
+          <p>Hi luv, we've been 10 months and counting. Hoping this coming 2027 magagandang memories magagawa natin. Hindi naman ako nag mamadali, but hoping this coming 2027 makakasama kita kahit saglit lang.</p>
+          <p>Wala na akong ibang wish kundi maging successful sa buhay na kasama ka. Alam kung mas marami lang challenges haharapin, at haharapin natin Yan ng mag kasama okay?</p>
+          <p class="sign">I love you akiiee ALWAYS 🤍🥀</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const intro = document.getElementById("intro");
+    const bloom = document.getElementById("bloom");
+    const stage = document.getElementById("stage");
+
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement("span");
+      p.className = "petal";
+      const angle = (i / 24) * Math.PI * 2;
+      const dist = 180 + (i % 3) * 95;
+      p.style.left = "50%";
+      p.style.top = "50%";
+      p.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      p.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+      p.style.setProperty("--rot", `${(i % 2 ? 1 : -1) * 140}deg`);
+      bloom.appendChild(p);
+    }
+
+    function openGift() {
+      intro.classList.add("hide");
+      bloom.classList.add("burst");
+      setTimeout(() => stage.classList.add("show"), 260);
+      setTimeout(() => bloom.classList.add("fade"), 950);
+    }
+
+    intro.addEventListener("click", openGift);
+    intro.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") openGift();
+    });
+  </script>
+</body>
+</html>
